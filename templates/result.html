@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        .result-box {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #4CAF50;
+        }
+        .confidence {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .back-link:hover {
+            background-color: #1976D2;
+        }
+        .info {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .low-confidence {
+            background-color: #fff3e0;
+            border-color: #ff9800;
+        }
+        .top-predictions {
+            background-color: #f1f8e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .prediction-item {
+            margin: 5px 0;
+        }
+        .prediction-bar {
+            height: 20px;
+            background-color: #4CAF50;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Classification Result</h1>
+        
+        <div class="result-box {% if confidence < 50 %}low-confidence{% endif %}">
+            <h2>Predicted Class: {{ class_name }}</h2>
+            <p class="confidence">Confidence: {{ "%.2f"|format(confidence) }}%</p>
+        </div>
+        
+        <!-- Top 3 predictions -->
+        <div class="top-predictions">
+            <h3>Top Predictions:</h3>
+            {% for i in range(3) %}
+            <div class="prediction-item">
+                <strong>{{ top_3_classes[i] }}:</strong> {{ "%.2f"|format(top_3_confidences[i]) }}%
+                <div class="prediction-bar" style="width: {{ top_3_confidences[i] }}%"></div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if confidence < 40 %}
+        <div class="info">
+            <h3>⚠️ Low Confidence Warning</h3>
+            <p>The model is not very confident in this prediction. This could be because:</p>
+            <ul>
+                <li>The image doesn't clearly match any of the 10 categories</li>
+                <li>The image quality is poor or has been significantly distorted</li>
+                <li>The image contains objects not well represented in the training data</li>
+                <li>The image resolution is too low after resizing to 32x32 pixels</li>
+            </ul>
+            <p><strong>Tips for better results:</strong></p>
+            <ul>
+                <li>Use clear, well-lit images</li>
+                <li>Center the main object in the image</li>
+                <li>Ensure the image clearly shows one of the 10 categories</li>
+                <li>Try images with higher resolution</li>
+            </ul>
+        </div>
+        {% elif confidence < 70 %}
+        <div class="info">
+            <h3>⚠️ Medium Confidence</h3>
+            <p>The model has moderate confidence in this prediction. Consider the other likely categories above.</p>
+        </div>
+        {% else %}
+        <div class="info">
+            <h3>✅ High Confidence</h3>
+            <p>The model is quite confident in this prediction.</p>
+        </div>
+        {% endif %}
+        
+        <a href="/" class="back-link">Classify Another Image</a>
+    </div>
+</body>
+</html>
